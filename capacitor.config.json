@@ -18,7 +18,7 @@
         "https://www.googleapis.com/auth/drive.file"
       ],
       "serverClientId": "ISI_WEB_CLIENT_ID_ANDA.apps.googleusercontent.com",
-      "iosClientId": "ISI_IOS_CLIENT_ID_ANDA.apps.googleusercontent.com",
+      "iosClientId": "1002872938020-8kt3oeth0rr02bb0hunlpngobsqovpvu.apps.googleusercontent.com",
       "forceCodeForRefreshToken": false
     }
   }
