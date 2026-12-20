@@ -2,7 +2,13 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="LensaLink Pro" />
+  <meta name="theme-color" content="#FFFFFF" id="metaThemeColor" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <title>LensaLink Pro — Realtime Camera Upload &amp; Monitoring Studio</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -250,12 +256,171 @@
       animation: none;
       transform: scale(0.96);
     }
+
+    /* =====================================================================
+       iOS iPhone 15+ UI/UX Adaptation (Dynamic Island, Home Indicator, HIG)
+       ===================================================================== */
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --ios-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+    }
+
+    html {
+      height: 100%;
+      background-color: #FFFFFF;
+      -webkit-text-size-adjust: 100%;
+    }
+    html, body {
+      font-family: var(--ios-font) !important;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      overscroll-behavior-y: none;
+    }
+    html:not(.dark) body {
+      background-color: #F8F9FC !important;
+    }
+
+    /* Full edge-to-edge on iPhone 15 / 15 Pro / 15 Pro Max / 16 series */
+    .app-shell {
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+    }
+    @media (max-width: 500px) {
+      .app-shell {
+        max-width: 100% !important;
+        box-shadow: none !important;
+      }
+      #bottomNav {
+        max-width: 100% !important;
+      }
+    }
+
+    /* Top/bottom safe-area helpers for Dynamic Island & Home Indicator */
+    .ios-screen-top {
+      padding-top: calc(var(--safe-top) + 12px) !important;
+    }
+    .ios-screen-top-lg {
+      padding-top: calc(var(--safe-top) + 18px) !important;
+    }
+    .ios-full-screen {
+      min-height: 100vh !important;
+      min-height: 100dvh !important;
+      padding-top: calc(var(--safe-top) + 14px) !important;
+      padding-bottom: calc(var(--safe-bottom) + 18px) !important;
+    }
+    .ios-main-with-nav {
+      padding-bottom: calc(74px + var(--safe-bottom)) !important;
+    }
+    .ios-main-no-nav {
+      padding-bottom: calc(18px + var(--safe-bottom)) !important;
+    }
+
+    /* Native iOS frosted-glass bottom tab bar */
+    #bottomNav {
+      padding-bottom: var(--safe-bottom);
+      background-color: rgba(255, 255, 255, 0.82) !important;
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      backdrop-filter: saturate(180%) blur(24px);
+      border-top: 0.5px solid rgba(60, 60, 67, 0.14) !important;
+      box-shadow: 0 -4px 24px rgba(15, 23, 42, 0.04);
+    }
+    #bottomNav .nav-btn {
+      min-height: 52px;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.14s ease, color 0.18s ease, opacity 0.18s ease;
+    }
+    #bottomNav .nav-btn:active {
+      transform: scale(0.92);
+      opacity: 0.75;
+    }
+
+    /* iOS pill toast anchored safely below Dynamic Island */
+    #toast {
+      top: calc(var(--safe-top) + 10px) !important;
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+    }
+
+    /* iOS bottom sheet modal with spring curve & grabber pill */
+    @keyframes iosSheetSlideUp {
+      from { transform: translateY(36px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    #modalOverlay {
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+    #modalContent {
+      border-radius: 28px 28px 0 0 !important;
+      padding-top: 14px !important;
+      padding-bottom: calc(22px + var(--safe-bottom)) !important;
+      max-height: calc(92dvh - var(--safe-top)) !important;
+      -webkit-overflow-scrolling: touch;
+      animation: iosSheetSlideUp 0.28s cubic-bezier(0.32, 0.72, 0, 1) forwards !important;
+      position: relative;
+    }
+    #modalContent::before {
+      content: "";
+      display: block;
+      width: 38px;
+      height: 5px;
+      border-radius: 999px;
+      background-color: rgba(60, 60, 67, 0.22);
+      margin: 0 auto 14px auto;
+    }
+    @media (min-width: 640px) {
+      #modalContent {
+        border-radius: 28px !important;
+        padding-bottom: 22px !important;
+      }
+      #modalContent::before {
+        display: none;
+      }
+    }
+
+    /* Smooth iOS card radii, hairline borders & tactile tap feedback */
+    html:not(.dark) .card-box {
+      border-radius: 18px !important;
+      border-color: rgba(60, 60, 67, 0.11) !important;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.045) !important;
+    }
+    html:not(.dark) .sub-box {
+      border-radius: 14px !important;
+      border-color: rgba(60, 60, 67, 0.10) !important;
+    }
+    button, [role="button"], .nav-btn {
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    button:active {
+      transition: transform 0.12s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    /* Prevent iOS auto-zoom when focusing inputs */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+
+    /* Native momentum scroll */
+    .overflow-y-auto, .overflow-x-auto {
+      -webkit-overflow-scrolling: touch;
+    }
   </style>
 </head>
 <body>
   <div id="app" class="app-shell">
     <!-- Dynamic Main Content -->
-    <main id="mainContent" class="flex-1 pb-24 overflow-x-hidden"></main>
+    <main id="mainContent" class="flex-1 ios-main-with-nav overflow-x-hidden"></main>
 
     <!-- Sticky Bottom Navigation Bar (2 Tabs: Beranda & Lainnya) -->
     <nav id="bottomNav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] bg-[#0D0D10]/95 border-t border-[#222228] backdrop-blur-md z-30">
@@ -304,7 +469,7 @@
       { id: 'bw_classic', name: 'B&W Classic', sub: 'Preset Bawaan', badge: 'B&W CLASSIC', filterFn: (i) => `grayscale(${1 * i}) contrast(${1 + 0.24 * i}) brightness(${1 + 0.02 * i})` },
     ];
 
-    const APP_VERSION = 'v4.6';
+    const APP_VERSION = 'v4.7';
     const ADMIN_AUTH_KEY = 'lensalink_admin_authed_v1';
     const FB_AUTH_CACHE_KEY = 'lensalink_fb_auth_v1';
 
@@ -913,8 +1078,12 @@
       document.documentElement.classList.remove('dark');
       const nav = document.getElementById('bottomNav');
       if (nav) {
-        nav.style.backgroundColor = 'rgba(255, 255, 255, 0.96)';
-        nav.style.borderColor = '#E2E5EC';
+        nav.style.backgroundColor = 'rgba(255, 255, 255, 0.82)';
+        nav.style.borderColor = 'rgba(60, 60, 67, 0.14)';
+      }
+      const metaTheme = document.getElementById('metaThemeColor');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', state.screen === 'photo_fullscreen' ? '#050507' : (state.screen === 'account_login' || state.screen === 'qr_fullscreen' ? '#FFFFFF' : '#F8F9FC'));
       }
     }
 
@@ -1512,8 +1681,9 @@ ${base64}
       // Hide bottom nav on Google Login & Sesi Monitoring so layout matches screenshots cleanly
       const hideNav = (state.screen === 'live_session' || state.screen === 'google_login' || state.screen === 'account_login' || state.screen === 'qr_fullscreen' || state.screen === 'photo_fullscreen');
       if (bottomNav) bottomNav.classList.toggle('hidden', hideNav);
-      main.classList.toggle('pb-24', !hideNav);
-      main.classList.toggle('pb-6', hideNav);
+      main.classList.toggle('ios-main-with-nav', !hideNav);
+      main.classList.toggle('ios-main-no-nav', hideNav);
+      main.classList.remove('pb-24', 'pb-6');
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const key = btn.getAttribute('data-nav');
@@ -1543,7 +1713,7 @@ ${base64}
     function renderAccountLoginScreen() {
       const isEn = state.lang === 'en';
       return `
-        <div class="min-h-screen w-full px-6 pt-10 pb-3 flex flex-col justify-between items-center text-center select-none relative overflow-hidden" style="background-color:#FFFFFF;">
+        <div class="ios-full-screen w-full px-6 flex flex-col justify-between items-center text-center select-none relative overflow-hidden" style="background-color:#FFFFFF;">
           <div class="w-full pt-1 flex items-center justify-center gap-2">
             <span class="h-[2px] w-7 rounded-full" style="background-color:#800000;"></span>
             <span class="text-[10px] font-bold tracking-[0.22em] uppercase" style="color:#800000;">Live Event Studio</span>
@@ -1677,7 +1847,7 @@ ${base64}
       }
 
       return `
-        <div class="px-4 pt-8 pb-6 space-y-6">
+        <div class="ios-screen-top-lg px-4 pb-6 space-y-6">
           <div class="flex flex-col items-center text-center space-y-3">
             <img src="${LOGO_SRC}" alt="LensaLink Pro" class="w-28 h-28 object-contain" />
             <div>
@@ -1752,7 +1922,7 @@ ${base64}
       `;
 
       return `
-        <div class="px-4 pt-5 pb-6 space-y-4">
+        <div class="ios-screen-top px-4 pb-6 space-y-4">
           <!-- Top Bar: Back | Detail Event / PROJEK: name | Aktif -->
           <div class="flex items-center gap-3">
             <button data-action="back-home" class="w-10 h-10 rounded-xl sub-box flex items-center justify-center hover:border-[#FF7A00] shrink-0">
@@ -1803,7 +1973,7 @@ ${base64}
       else if (state.settingsTab === 'kompresi') tabContent = renderKompresiTab(proj);
 
       return `
-        <div class="px-4 pt-4 pb-6 space-y-4">
+        <div class="ios-screen-top px-4 pb-6 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
               <button data-action="back-detail" class="w-10 h-10 rounded-xl sub-box flex items-center justify-center hover:border-[#FF7A00] shrink-0">
@@ -1935,7 +2105,7 @@ ${base64}
       const draftEmail = state.googleLoginDraftEmail || state.googleAccount.email || '';
 
       return `
-        <div class="px-4 pt-4 pb-8 space-y-5">
+        <div class="ios-screen-top px-4 pb-8 space-y-5">
           <!-- Browser-like OAuth Header Bar -->
           <div class="flex items-center justify-between gap-2">
             <button data-action="close-google-login" class="w-10 h-10 rounded-xl sub-box flex items-center justify-center hover:border-[#FF7A00]">
@@ -2154,7 +2324,7 @@ ${base64}
       const camConnected = state.camera.connected;
 
       return `
-        <div class="px-4 pt-4 pb-6 space-y-4">
+        <div class="ios-screen-top px-4 pb-6 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
               <button data-action="back-settings" class="w-10 h-10 rounded-xl sub-box flex items-center justify-center hover:border-[#FF7A00] shrink-0">
@@ -2361,7 +2531,7 @@ ${base64}
       const tvUrl = state.camera.tvUrl || (tvIpReal ? `http://${tvIpReal}:${tvPortReal}` : '');
 
       return `
-        <div class="px-4 pt-4 pb-6 space-y-3.5">
+        <div class="ios-screen-top px-4 pb-6 space-y-3.5">
           <!-- Top Header: ● SESI MONITORING + Project Name | Pengaturan + Keluar Sesi -->
           <div class="flex items-center justify-between gap-2 pb-1">
             <div class="min-w-0">
@@ -2648,7 +2818,7 @@ ${base64}
         return renderLiveSessionScreen();
       }
       return `
-        <div class="min-h-screen w-full px-6 pt-12 pb-10 flex flex-col justify-between items-center text-center" style="background-color:#FFFFFF;">
+        <div class="ios-full-screen w-full px-6 flex flex-col justify-between items-center text-center" style="background-color:#FFFFFF;">
           <div class="w-full max-w-[360px] flex flex-col items-center my-auto space-y-6">
             <div class="space-y-2">
               <p class="text-[11px] font-extrabold tracking-[0.22em] uppercase" style="color:#800000;">LENSALINK LIVE GALLERY</p>
@@ -2684,7 +2854,7 @@ ${base64}
       const showQr = state.photoFullscreenShowQr && Boolean(proj.driveFolderUrl);
 
       return `
-        <div class="min-h-screen w-full px-4 pt-6 pb-8 flex flex-col justify-between relative" style="background-color:#050507; color:#FFFFFF;">
+        <div class="ios-full-screen w-full px-4 flex flex-col justify-between relative" style="background-color:#050507; color:#FFFFFF;">
           <!-- Top Bar: Sembunyikan/Tampilkan QR | Tutup Layar Penuh -->
           <div class="flex items-center justify-between gap-2 z-10">
             <button type="button" data-action="toggle-photo-fs-qr" class="px-5 py-2.5 rounded-full text-xs font-bold text-white transition-colors" style="background-color:#800000;">
@@ -2720,7 +2890,7 @@ ${base64}
     // =========================================================================
     function renderLainnyaScreen() {
       return `
-        <div class="px-4 pt-6 pb-6 space-y-4">
+        <div class="ios-screen-top-lg px-4 pb-6 space-y-4">
           <h1 class="text-xl font-extrabold">${t('settings_title')}</h1>
 
           <div class="card-box p-4 space-y-3">
