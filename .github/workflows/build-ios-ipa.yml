@@ -27,9 +27,8 @@ jobs:
           cp ios-plugin/UsbPtpCameraPlugin.swift ios/App/App/
           cp ios-plugin/UsbPtpCameraPlugin.m ios/App/App/
           python3 - << 'PY'
-          import plistlib, os, json
+          import plistlib, os, json, sys
 
-          # Patch Info.plist for Local Network, Photos, Cleartext HTTP (TV/FTP) & GoogleAuth
           p = "ios/App/App/Info.plist"
           with open(p, "rb") as f:
               pl = plistlib.load(f)
@@ -41,14 +40,36 @@ jobs:
 
           with open("capacitor.config.json", "r", encoding="utf-8") as cf:
               cfg = json.load(cf)
-          ios_cid = cfg.get("plugins", {}).get("GoogleAuth", {}).get("iosClientId", "").strip()
+          ga = cfg.setdefault("plugins", {}).setdefault("GoogleAuth", {})
+          ios_cid = (ga.get("iosClientId") or "").strip()
+          web_cid = (ga.get("serverClientId") or "").strip()
+
+          print("iosClientId prefix:", ios_cid.split("-")[0] if "-" in ios_cid else "EMPTY")
+          print("serverClientId prefix:", web_cid.split("-")[0] if "-" in web_cid else "EMPTY")
+
           if ios_cid and "ISI_IOS_CLIENT_ID" not in ios_cid and ios_cid.endswith(".apps.googleusercontent.com"):
+              if web_cid and "ISI_WEB_CLIENT_ID" not in web_cid and web_cid.endswith(".apps.googleusercontent.com"):
+                  p_ios = ios_cid.split("-")[0]
+                  p_web = web_cid.split("-")[0]
+                  if p_ios != p_web:
+                      print(f"ERROR: iosClientId (project {p_ios}) dan serverClientId (project {p_web}) BEDA PROJECT! Ini penyebab error 61440 invalid audience.")
+                      sys.exit(1)
+                  pl["GIDServerClientID"] = web_cid
+                  ga["serverClientId"] = web_cid
+                  ga["androidClientId"] = web_cid
+              ga["iosClientId"] = ios_cid
+              ga["clientId"] = ios_cid
+              ga["forceCodeForRefreshToken"] = False
+              with open("capacitor.config.json", "w", encoding="utf-8") as cf:
+                  json.dump(cfg, cf, indent=2)
+
               rev = "com.googleusercontent.apps." + ios_cid.replace(".apps.googleusercontent.com", "")
               pl["GIDClientID"] = ios_cid
               url_types = pl.get("CFBundleURLTypes", [])
-              url_types.append({"CFBundleURLSchemes": [rev]})
+              if not any(rev in ut.get("CFBundleURLSchemes", []) for ut in url_types):
+                  url_types.append({"CFBundleURLSchemes": [rev]})
               pl["CFBundleURLTypes"] = url_types
-              print("Configured GoogleAuth iOS URL scheme:", rev)
+              print("Configured GIDClientID, GIDServerClientID & URL scheme:", rev)
           else:
               print("WARNING: iosClientId masih placeholder di capacitor.config.json")
 
