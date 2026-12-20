@@ -1,0 +1,72 @@
+name: Build LensaLink Pro iOS IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies & Add iOS platform
+        run: |
+          npm install
+          npx cap add ios
+
+      - name: Inject Swift Plugin (Layar TV & Wi-Fi FTP) & Info.plist permissions
+        run: |
+          cp ios-plugin/UsbPtpCameraPlugin.swift ios/App/App/
+          cp ios-plugin/UsbPtpCameraPlugin.m ios/App/App/
+          python3 - << 'PY'
+          import plistlib, os, json
+
+          # Patch Info.plist for Local Network, Photos, Cleartext HTTP (TV/FTP) & GoogleAuth
+          p = "ios/App/App/Info.plist"
+          with open(p, "rb") as f:
+              pl = plistlib.load(f)
+
+          pl["NSLocalNetworkUsageDescription"] = "LensaLink Pro memerlukan jaringan lokal untuk Server Layar TV dan Wi-Fi FTP kamera."
+          pl["NSPhotoLibraryAddUsageDescription"] = "LensaLink Pro memerlukan izin untuk menyimpan foto dan poster QR ke Galeri iPhone."
+          pl["NSPhotoLibraryUsageDescription"] = "LensaLink Pro memerlukan izin untuk memilih foto dari Galeri iPhone."
+          pl["NSAppTransportSecurity"] = {"NSAllowsArbitraryLoads": True}
+
+          with open("capacitor.config.json", "r", encoding="utf-8") as cf:
+              cfg = json.load(cf)
+          ios_cid = cfg.get("plugins", {}).get("GoogleAuth", {}).get("iosClientId", "").strip()
+          if ios_cid and "ISI_IOS_CLIENT_ID" not in ios_cid and ios_cid.endswith(".apps.googleusercontent.com"):
+              rev = "com.googleusercontent.apps." + ios_cid.replace(".apps.googleusercontent.com", "")
+              pl["GIDClientID"] = ios_cid
+              url_types = pl.get("CFBundleURLTypes", [])
+              url_types.append({"CFBundleURLSchemes": [rev]})
+              pl["CFBundleURLTypes"] = url_types
+              print("Configured GoogleAuth iOS URL scheme:", rev)
+          else:
+              print("WARNING: iosClientId masih placeholder di capacitor.config.json")
+
+          with open(p, "wb") as f:
+              plistlib.dump(pl, f)
+          PY
+          npx cap sync ios
+
+      - name: Build Unsigned IPA (for AltStore / Sideloadly / Re-sign)
+        run: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r ../../LensaLinkPro-iOS-v4.6-unsigned.ipa Payload
+
+      - name: Upload LensaLinkPro-iOS-v4.6-unsigned.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: LensaLinkPro-iOS-v4.6-IPA
+          path: LensaLinkPro-iOS-v4.6-unsigned.ipa
