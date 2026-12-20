@@ -1,0 +1,19 @@
+{
+  "name": "lensalink-pro-ios",
+  "version": "4.6.0",
+  "description": "LensaLink Pro iOS - Wi-Fi FTP Lokal, Layar TV Live & Google Drive Sync",
+  "private": true,
+  "scripts": {
+    "cap:add": "npx cap add ios",
+    "cap:sync": "npx cap sync ios",
+    "cap:open": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/ios": "^6.2.0",
+    "@codetrix-studio/capacitor-google-auth": "^3.4.0-rc.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}
